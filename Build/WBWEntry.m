@@ -3,6 +3,24 @@
 #import "WBWLicenseGate.h"
 #import "WBWLicenseManager.h"
 
+// 悬浮窗：除了面板与悬浮球之外，所有触摸都要「穿透」到下面的抖音主窗口。
+// 普通 UIWindow 的 rootViewController.view 铺满全屏（透明但仍然接收触摸），
+// 会把抖音页面上所有点击都吃掉——表现就是「抖音点什么都没反应」。
+// 这里重写 hitTest：命中的是窗口自身或空白的 root 视图时返回 nil，
+// 事件就会继续下发给下面的抖音主窗口；命中面板/悬浮球时正常返回。
+@interface WBWOverlayWindow : UIWindow
+@end
+
+@implementation WBWOverlayWindow
+
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    UIView *hit = [super hitTest:point withEvent:event];
+    if (hit == nil || hit == self || hit == self.rootViewController.view) return nil;
+    return hit;
+}
+
+@end
+
 // 独立外壳的入口：把方案A悬浮球面板挂到宿主 App 的最顶层窗口上。
 // 说明：
 //   - 只靠本文件+src/ 编译出来的是「方案A界面 + 卡密锁」独立外壳；
@@ -32,7 +50,7 @@ static void WBWInstallOverlay(void) {
     UIWindow *keyWin = WBWKeyWindow();
     if (!keyWin || !keyWin.windowScene) return;
 
-    gWBWOverlayWindow = [[UIWindow alloc] initWithWindowScene:keyWin.windowScene];
+    gWBWOverlayWindow = [[WBWOverlayWindow alloc] initWithWindowScene:keyWin.windowScene];
     gWBWOverlayWindow.frame = keyWin.bounds;
     gWBWOverlayWindow.windowLevel = UIWindowLevelAlert + 1.0;
     gWBWOverlayWindow.backgroundColor = UIColor.clearColor;
