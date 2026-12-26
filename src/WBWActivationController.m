@@ -15,7 +15,7 @@
 @property (nonatomic, strong) UITextField *keyField;
 @property (nonatomic, strong) UIButton *pasteButton;
 @property (nonatomic, strong) UILabel *deviceLabel;
-@property (nonatomic, strong) UIButton *copyButton;
+@property (nonatomic, strong, getter=deviceCodeCopyButton) UIButton *copyButton;
 @property (nonatomic, strong) UILabel *errorLabel;
 @property (nonatomic, strong) UIStackView *actionsStack;
 @property (nonatomic, strong) UIButton *laterButton;
