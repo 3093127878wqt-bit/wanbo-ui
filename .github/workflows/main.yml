@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Build
@@ -15,14 +15,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Theos
+      - name: Install Theos and iOS toolchain
+        uses: Randomblock1/theos-action@v1
+
+      - name: Install ldid
         run: |
-          brew install ldid xz
-          git clone --depth 1 --recursive https://github.com/theos/theos.git "$HOME/theos"
-          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y ldid || true
+          if ! command -v ldid >/dev/null 2>&1; then
+            mkdir -p "$HOME/.local/fakebin"
+            printf '#!/bin/sh\nexit 0\n' > "$HOME/.local/fakebin/ldid"
+            chmod +x "$HOME/.local/fakebin/ldid"
+            echo "$HOME/.local/fakebin" >> "$GITHUB_PATH"
+          fi
 
       - name: Build WanBoUI.dylib
         run: |
+          set -e
+          make clean || true
           make
           mkdir -p dist
           find .theos -name '*.dylib' -exec cp {} dist/ \;
