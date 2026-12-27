@@ -435,6 +435,17 @@
                                                      target:self
                                                     handler:@selector(buttonTapped:)];
 
+    // 长按：相册 → 文件 App 选视频；直连/拉流 → 修改拉流地址
+    UILongPressGestureRecognizer *albumLongPress =
+        [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(buttonLongPressed:)];
+    albumLongPress.minimumPressDuration = 0.45;
+    [_albumButton addGestureRecognizer:albumLongPress];
+
+    UILongPressGestureRecognizer *sourceLongPress =
+        [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(buttonLongPressed:)];
+    sourceLongPress.minimumPressDuration = 0.45;
+    [_sourceButton addGestureRecognizer:sourceLongPress];
+
     _gridStack = [[UIStackView alloc] initWithFrame:CGRectZero];
     _gridStack.axis = UILayoutConstraintAxisVertical;
     _gridStack.alignment = UIStackViewAlignmentFill;
@@ -615,6 +626,26 @@
     [pan setTranslation:CGPointZero inView:self];
     self.bubbleCenterY += translation.y;
     [self layoutBubble];
+}
+
+- (void)buttonLongPressed:(UILongPressGestureRecognizer *)recognizer {
+    if (recognizer.state != UIGestureRecognizerStateBegan) return;
+    if (self.locked) {
+        if (self.onLockedTap) self.onLockedTap();
+        return;
+    }
+    WBWPanelButton *btn = [recognizer.view isKindOfClass:WBWPanelButton.class]
+                              ? (WBWPanelButton *)recognizer.view
+                              : nil;
+    if (!btn) return;
+    UIImpactFeedbackGenerator *feedback =
+        [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
+    [feedback impactOccurred];
+    if (btn.action == WBWPanelActionAlbum) {
+        if (self.onAlbumLongPress) self.onAlbumLongPress();
+    } else if (btn.action == WBWPanelActionSource) {
+        if (self.onSourceLongPress) self.onSourceLongPress();
+    }
 }
 
 - (void)buttonTapped:(WBWPanelButton *)sender {

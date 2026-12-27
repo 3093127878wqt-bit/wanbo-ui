@@ -31,6 +31,10 @@ typedef NS_ENUM(NSInteger, WBWPanelAction) {
 
 /// 按钮回调（on 仅对 Source / Mirror / InternalRecord 有意义）
 @property (nonatomic, copy, nullable) void (^onAction)(WBWPanelAction action, BOOL on);
+/// 长按「相册」：打开「文件」App 选择本地视频（原插件 fileTapped）
+@property (nonatomic, copy, nullable) void (^onAlbumLongPress)(void);
+/// 长按「直连/拉流」：修改拉流地址（IP + 路径）
+@property (nonatomic, copy, nullable) void (^onSourceLongPress)(void);
 /// 锁定状态下点到悬浮球或任意按钮时触发（通常用来弹授权窗）
 @property (nonatomic, copy, nullable) void (^onLockedTap)(void);
 
